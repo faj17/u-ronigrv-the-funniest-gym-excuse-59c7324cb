@@ -22,10 +22,14 @@ MAX_WORDS = 40
 OUTPUT_PATH = "/output/entry.txt"
 
 
+def entry_parts():
+    """Return the non-empty parts of the entry, stripped, in order."""
+    return [part.strip() for part in (SETUP, PUNCH) if part.strip()]
+
+
 def assemble():
     """Join the setup and the payoff into the single entry line."""
-    parts = [SETUP.strip(), PUNCH.strip()]
-    return " ".join(part for part in parts if part)
+    return " ".join(entry_parts())
 
 
 def count_words(text):
@@ -48,6 +52,8 @@ def validate(text):
         (lambda t: t == t.strip(), "entry must not have leading or trailing whitespace"),
         (lambda t: "gym" in t.lower(), "entry must mention the gym"),
         (lambda t: t.endswith("."), "entry must end with a full stop"),
+        (lambda t: all(a != b for a, b in zip(t.split(), t.split()[1:])),
+         "entry must not repeat a word consecutively"),
     ]
     for check, message in checks:
         if not check(text):
